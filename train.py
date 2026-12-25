@@ -13,7 +13,7 @@ from tensorflow.keras.optimizers import Adam
 
 from nltk.translate.bleu_score import corpus_bleu
 
-# Load Captions (Flickr8k.token.txt)
+# Each line of Flickr8k.token.txt is an image id and one caption
 def load_captions(filename):
     mapping = {}
     with open(filename, 'r') as f:
@@ -26,7 +26,7 @@ def load_captions(filename):
             mapping.setdefault(image_id, []).append(caption)
     return mapping
 
-# Clean Captions (NLP preprocessing)
+# Lowercase, remove punctuation and add the start and end tokens
 def clean_captions(mapping):
     table = str.maketrans('', '', string.punctuation)
     for key, captions in mapping.items():
@@ -37,7 +37,7 @@ def clean_captions(mapping):
             caption = 'startseq ' + caption + ' endseq'
             captions[i] = caption
 
-# Prepare Tokenizer & Vocabulary
+# Tokenizer and vocabulary
 caption_file = "data/Flickr8k_text/Flickr8k.token.txt"
 captions = load_captions(caption_file)
 clean_captions(captions)
@@ -50,11 +50,11 @@ tokenizer.fit_on_texts(all_captions)
 vocab_size = len(tokenizer.word_index) + 1
 max_length = max(len(c.split()) for c in all_captions)
 
-# save tokenizer for inference
+# app.py needs the same tokenizer
 with open("tokenizer.pkl", "wb") as f:
     pickle.dump(tokenizer, f)
 
-# Image Feature Extraction (Xception Encoder)
+# Image features from Xception
 base_model = Xception(weights="imagenet", include_top=False, pooling="avg")
 encoder = Model(inputs=base_model.input, outputs=base_model.output)
 
@@ -74,7 +74,7 @@ for img_name in os.listdir(image_dir):
 with open("features/image_features.pkl", "wb") as f:
     pickle.dump(features, f)
 
-# Data Generator (Teacher Forcing)
+# Teacher forcing: predict the next word from the real words before it
 def data_generator(captions, features, tokenizer, max_length):
     while True:
         for image_id, caps in captions.items():
@@ -86,7 +86,7 @@ def data_generator(captions, features, tokenizer, max_length):
                     out_seq = seq[i]
                     yield ([feature, in_seq], out_seq)
 
-# Model Architecture (CNN + LSTM)
+# Image features and the caption so far go in, the next word comes out
 image_input = Input(shape=(2048,))
 image_dense = Dense(256, activation="relu")(image_input)
 
@@ -105,7 +105,7 @@ model.compile(
 
 model.summary()
 
-# Training Loop
+# Training
 steps = sum(len(caps) for caps in captions.values())
 generator = data_generator(captions, features, tokenizer, max_length)
 
@@ -118,7 +118,7 @@ model.fit(
 
 model.save("models/caption_model.h5")
 
-# BLEU Score Evaluation
+# BLEU-1 evaluation
 def generate_caption(model, tokenizer, feature, max_length):
     caption = "startseq"
     for _ in range(max_length):
@@ -142,18 +142,3 @@ for image_id, caps in captions.items():
     predicted.append(y_pred)
 
 print("BLEU-1:", corpus_bleu(actual, predicted, weights=(1, 0, 0, 0)))
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

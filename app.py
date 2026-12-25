@@ -9,23 +9,20 @@ from tensorflow.keras.applications.xception import Xception, preprocess_input
 from tensorflow.keras.preprocessing.image import img_to_array
 from tensorflow.keras.models import Model
 
-# Load trained artifacts
-# Load trained captioning model
+# Trained captioning model, saved by train.py
 model = load_model("models/caption_model.h5")
 
-# Load tokenizer
+# Tokenizer fitted in train.py
 with open("tokenizer.pkl", "rb") as f:
     tokenizer = pickle.load(f)
 
-# Define max caption length (same as training)
-MAX_LENGTH = 34   # adjust if your training value differs
+# Has to match max_length in train.py
+MAX_LENGTH = 34
 
-# Load CNN encoder (Xception)
-# Load Xception encoder (same as training)
+# Same Xception encoder as in training
 base_model = Xception(weights="imagenet", include_top=False, pooling="avg")
 encoder = Model(inputs=base_model.input, outputs=base_model.output)
 
-# Image preprocessing function
 def extract_features(image):
     image = image.resize((299, 299))
     image = img_to_array(image)
@@ -34,7 +31,7 @@ def extract_features(image):
     feature = encoder.predict(image, verbose=0)
     return feature
 
-# Caption generation (greedy decoding)
+# Greedy decoding: take the most likely word at each step
 def generate_caption(model, tokenizer, feature, max_length):
     caption = "startseq"
     
@@ -56,18 +53,16 @@ def generate_caption(model, tokenizer, feature, max_length):
     final_caption = caption.replace("startseq", "").replace("endseq", "").strip()
     return final_caption
 
-# Streamlit UI
-st.set_page_config(page_title="Labelly – Image Captioning", layout="centered")
+st.set_page_config(page_title="Labelly - Image Captioning", layout="centered")
 
-st.title("🖼️ Labelly – Image Captioning App")
-st.write("Upload an image and the model will generate a caption.")
+st.title("Labelly - Image Captioning App")
+st.write("Upload an image to get a caption for it.")
 
 uploaded_image = st.file_uploader(
     "Upload an image",
     type=["jpg", "jpeg", "png"]
 )
 
-# Run inference
 if uploaded_image is not None:
     image = Image.open(uploaded_image).convert("RGB")
     
@@ -77,20 +72,6 @@ if uploaded_image is not None:
         feature = extract_features(image)
         caption = generate_caption(model, tokenizer, feature, MAX_LENGTH)
     
-    st.success("Caption Generated")
-    st.write("📝 **Caption:**")
+    st.success("Caption generated")
+    st.write("**Caption:**")
     st.write(caption)
-
-
-
-
-
-
-
-
-
-
-
-
-
-

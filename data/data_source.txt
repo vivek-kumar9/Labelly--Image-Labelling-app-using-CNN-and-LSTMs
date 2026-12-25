@@ -6,4 +6,4 @@ Contents:
 - 5 captions per image (40,000 total)
 
 Note:
-Dataset is not included in this repository due to size and licensing constraints.
+The dataset isn't included here because of its size and licence.

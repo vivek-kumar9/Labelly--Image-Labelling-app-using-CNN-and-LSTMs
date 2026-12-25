@@ -1,92 +1,54 @@
 # Labelly - Image Captioning App (CNN + LSTM)
 
-## 📌 Overview
-Labelly is an image captioning application that generates natural language descriptions for images using a CNN–LSTM encoder–decoder architecture.  
-The project combines computer vision and natural language processing to demonstrate multimodal deep learning in an end-to-end pipeline.
+Labelly writes a caption for an image you upload. A pretrained Xception network turns the image into a feature vector, and an LSTM decoder generates the caption one word at a time. I trained it on Flickr8k and built a small Streamlit app to try it on your own images.
 
-The model is trained on the Flickr8k dataset and deployed using Streamlit for interactive inference.
+## How it works
 
----
+Image → Xception → image feature vector  
+Text → tokenizer → embedding → LSTM decoder → caption
 
-## 🧠 Architecture
+- Encoder: Xception, pretrained on ImageNet
+- Decoder: LSTM, trained with teacher forcing
+- Inference: greedy decoding
+- Metric: BLEU-1
 
-Image → Xception CNN → Image Feature Vector  
-Text → Tokenizer → Embedding → LSTM Decoder → Caption
+The steps, from raw data to the app:
 
-### Key Design Choices
-- Encoder: Xception (pretrained on ImageNet)
-- Decoder: LSTM
-- Training: Teacher forcing
-- Inference: Greedy decoding
-- Evaluation Metric: BLEU score
+1. Clean and tokenize the captions, and add start/end tokens
+2. Extract image features with Xception
+3. Train the LSTM decoder on the features and captions
+4. Check the captions with BLEU
+5. Serve the model in the Streamlit app
 
----
+## Dataset
 
-## 📂 Dataset
-- Dataset: Flickr8k
-- Images: 8,000
-- Captions: 5 per image (40,000 total)
+Flickr8k: 8,000 images with 5 captions each (40,000 captions). It isn't included here because of its size and licence. The source link is in `data/data_source.txt`.
 
-The dataset is not included in this repository due to size and licensing constraints.
+## Tools
 
----
+Python, TensorFlow/Keras, NLTK (for BLEU), Streamlit
 
-## ⚙️ Tech Stack
-- Python
-- TensorFlow / Keras
-- CNN (Xception)
-- LSTM
-- NLP (tokenization, sequence modeling)
-- Streamlit
-- NLTK (BLEU evaluation)
+## Results
 
----
+BLEU-1 is above 0.5 on Flickr8k, and the captions are mostly grammatical and match what's in the image.
 
-## 🔄 Workflow
-1. Caption preprocessing (cleaning, tokenization, start/end tokens)
-2. Image feature extraction using pretrained CNN
-3. Sequence modeling using LSTM
-4. Training with teacher forcing
-5. Evaluation using BLEU score
-6. Deployment via Streamlit app
+I report BLEU-1 only. The dataset is small, and I didn't want to claim more than it can show.
 
----
+## The app
 
-## 📊 Results
-- BLEU-1 score: > 0.5 on Flickr8k
-- Generated captions are grammatically coherent and semantically aligned with image content
+Upload a JPG or PNG and the app shows the image with its generated caption.
 
-BLEU-1 was chosen due to dataset size and to avoid over-claiming performance.
+## Limitations
 
----
-
-## 🖥️ Streamlit App
-The application allows users to:
-- Upload an image
-- Extract visual features using the trained CNN encoder
-- Generate captions using the trained LSTM decoder
-
-This demonstrates how a deep learning model can be wrapped into a simple interactive application.
-
----
-
-## ⚠️ Limitations
-- Trained on a relatively small dataset
-- Captions may be generic
+- Small training set, so captions can be generic
 - No attention mechanism
-- Greedy decoding instead of beam search
+- Greedy decoding, no beam search
 
-This project is intended as a learning and demonstration system.
+This is a learning project, not a production system.
 
----
+## What I'd try next
 
-## 🚀 Future Improvements
-- Add attention mechanism
-- Use beam search decoding
-- Train on larger datasets (e.g., MS-COCO)
-- Improve caption diversity
-
----
-
-## 🎯 One-Line Summary
-Built a CNN–LSTM based image captioning system using Xception and LSTM, trained on Flickr8k, achieving a BLEU-1 score above 0.5 and deployed via Streamlit.
+- Attention
+- Beam search
+- A larger dataset such as MS-COCO
+- More varied captions

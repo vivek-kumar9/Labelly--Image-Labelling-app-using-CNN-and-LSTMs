@@ -4,4 +4,4 @@ Decoder: LSTM
 Dataset: Flickr8k
 Metric: BLEU-1 > 0.5
 
-Model weights not included due to size.
+The model weights aren't included because of their size.
